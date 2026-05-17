@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>木雅全屋高定 | 官方网站</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* ========================================= */
+        /* 1. 高级感非线性转场动画核心 CSS */
+        /* ========================================= */
+        .page-transition {
+            opacity: 0;
+            transform: translateY(16px) scale(0.985);
+            transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), 
+                        transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: absolute;
+            width: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            visibility: hidden;
+        }
+
+        .page-active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            position: relative;
+            pointer-events: auto;
+            visibility: visible;
+        }
+
+        /* 序列登场微动效果 */
+        .stagger-item {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), 
+                        transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .stagger-item.appear {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ========================================= */
+        /* 2. 「高级液态玻璃」面板 CSS (展示型) */
+        /* ========================================= */
+        .liquid-glass-panel {
+            background-color: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(16px) saturate(160%);
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
+            box-shadow: 
+                inset 0 2px 4px rgba(255, 255, 255, 0.5),  
+                inset 1px 1px 2px rgba(255, 255, 255, 0.2), 
+                inset -1px -1px 2px rgba(0, 0, 0, 0.02),   
+                0 10px 30px rgba(0, 0, 0, 0.03);              
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* ========================================= */
+        /* 3. PC端悬浮二级菜单样式 */
+        /* ========================================= */
+        .nav-item-has-submenu:hover .submenu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-[#FBFBFA] text-[#2C2A29] font-sans antialiased overflow-x-hidden">
+
+    <div id="top-loader" class="fixed top-0 left-0 h-[3px] bg-gradient-to-r from-[#C5A880] to-[#9C7F5B] w-0 z-50 transition-all duration-300 ease-out"></div>
+
+    <header class="fixed top-0 left-0 w-full bg-white/80 backdrop-blur-md border-b border-neutral-100 z-40 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 md:px-8 h-20 flex items-center justify-between">
+            <div class="text-xl md:text-2xl font-bold tracking-widest text-[#2C2A29] cursor-pointer" onclick="switchPage('home')">
+                木雅<span class="text-xs font-light tracking-normal ml-2 text-neutral-400 uppercase">M u y a  D e s i g n</span>
+            </div>
+
+            <nav class="hidden md:flex items-center space-x-10 text-sm font-medium tracking-wide">
+                <a href="javascript:void(0)" onclick="switchPage('home')" class="hover:text-[#9C7F5B] transition-colors">品牌首页</a>
+                
+                <div class="relative nav-item-has-submenu py-7">
+                    <a href="javascript:void(0)" onclick="switchPage('cases')" class="hover:text-[#9C7F5B] transition-colors flex items-center gap-1">
+                        案例中心
+                        <svg class="w-3 h-3 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </a>
+                    <div class="submenu absolute top-full left-0 w-48 bg-white shadow-xl rounded-xl border border-neutral-100 p-2 opacity-0 visibility-hidden transform translate-y-2 transition-all duration-300 z-50">
+                        <a href="javascript:void(0)" onclick="switchPage('cases', 'photos')" class="block px-4 py-3 text-xs hover:bg-[#F7F5F0] hover:text-[#9C7F5B] rounded-lg transition-all">实景拍摄案例</a>
+                        <a href="javascript:void(0)" onclick="switchPage('cases', 'swatches')" class="block px-4 py-3 text-xs hover:bg-[#F7F5F0] hover:text-[#9C7F5B] rounded-lg transition-all">高级木材色卡</a>
+                    </div>
+                </div>
+
+                <a href="javascript:void(0)" onclick="switchPage('contact')" class="hover:text-[#9C7F5B] transition-colors">联系方式</a>
+            </nav>
+
+            <button id="menu-btn" class="block md:hidden text-[#2C2A29] p-2 focus:outline-none" aria-label="Toggle Menu">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path id="menu-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <div id="mobile-drawer" class="fixed inset-0 bg-black/40 z-40 opacity-0 pointer-events-none transition-opacity duration-300 md:hidden">
+        <div id="drawer-content" class="absolute right-0 top-0 w-72 h-full bg-white p-6 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col justify-between">
+            <div class="space-y-8 pt-16">
+                <div class="border-b border-neutral-100 pb-4">
+                    <a href="javascript:void(0)" onclick="switchPage('home')" class="block text-lg font-medium text-[#2C2A29]">品牌首页</a>
+                </div>
+                <div class="space-y-3">
+                    <p class="text-xs uppercase tracking-wider text-neutral-400 font-semibold">案例中心</p>
+                    <a href="javascript:void(0)" onclick="switchPage('cases', 'photos')" class="block text-base pl-4 text-neutral-600">— 实景拍摄案例</a>
+                    <a href="javascript:void(0)" onclick="switchPage('cases', 'swatches')" class="block text-base pl-4 text-neutral-600">— 高级木材色卡</a>
+                </div>
+                <div class="border-b border-neutral-100 pb-4">
+                    <a href="javascript:void(0)" onclick="switchPage('contact')" class="block text-lg font-medium text-[#2C2A29]">联系方式</a>
+                </div>
+            </div>
+            <div class="pb-6">
+                <a href="tel:400-820-XXXX" class="w-full bg-[#9C7F5B] text-white py-4 rounded-xl text-sm font-medium tracking-wide active:scale-[0.98] transition-transform flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                    立即拨打电话咨询
+                </a>
+            </div>
+        </div>
+    </div>
+
+
+    <main class="pt-20 relative min-h-screen">
+
+        <section id="page-home" class="page-transition page-active">
+            <div class="relative h-[45vh] md:h-[70vh] bg-neutral-900 overflow-hidden flex items-center justify-center">
+                <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1920&q=80" class="absolute inset-0 w-full h-full object-cover opacity-60" alt="高端家居定制场景">
+                <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+                    <h1 class="stagger-item text-3xl md:text-6xl font-light text-white tracking-widest leading-tight mb-4">引自然入室，筑木质美学</h1>
+                    <p class="stagger-item text-xs md:text-sm text-neutral-300 tracking-widest uppercase">Premium Bespoke Furniture & Home Customization</p>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 md:px-8 py-12 md:py-24 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6 md:pr-10">
+                    <div class="stagger-item space-y-2">
+                        <span class="text-xs font-semibold tracking-widest text-[#9C7F5B] uppercase">About Muya</span>
+                        <h2 class="text-2xl md:text-4xl font-bold tracking-wide text-[#2C2A29]">十五年专注高端大宅<br>全屋木作定制</h2>
+                    </div>
+                    <p class="text-sm text-neutral-500 leading-relaxed text-justify">
+                        木雅（Muya）全屋定制创立于2011年，始终秉承“让设计解构空间，让木质温暖生活”的艺术理念。我们拥有自主柔性数字化智能制造基地，打通了从空间设计、原木选材、精密研发到高标安装的全链条高端定制服务。
+                    </p>
+                    <p class="text-sm text-neutral-500 leading-relaxed text-justify">
+                        我们坚信，每一块板材都有其独特的呼吸声。木雅精选北美洲及欧洲一线可持续生态林场木源，将纯粹的自然纹理与德系极致五金工艺精妙融合，为全球追求极质生活美学的家庭量身构筑专属于他们的精神栖息所。
+                    </p>
+                    <div class="stagger-item grid grid-cols-2 gap-4 pt-4">
+                        <div class="p-4 bg-white border border-neutral-100 rounded-xl shadow-sm">
+                            <h4 class="text-lg font-bold text-[#9C7F5B]">100%</h4>
+                            <p class="text-xs text-neutral-400 mt-1">进口环保纯原木胚材</p>
+                        </div>
+                        <div class="p-4 bg-white border border-neutral-100 rounded-xl shadow-sm">
+                            <h4 class="text-lg font-bold text-[#9C7F5B]">0.02mm</h4>
+                            <p class="text-xs text-neutral-400 mt-1">德系高精度无缝齐边工艺</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="stagger-item relative group overflow-hidden rounded-2xl shadow-xl shadow-neutral-100">
+                    <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=80" class="w-full h-[300px] md:h-[500px] object-cover transition-transform duration-700 group-hover:scale-105" alt="高端衣帽间细节">
+                </div>
+            </div>
+        </section>
+
+
+        <section id="page-cases" class="page-transition">
+            <div class="bg-neutral-50 border-b border-neutral-100 sticky top-20 z-20">
+                <div class="max-w-7xl mx-auto px-4 md:px-8 flex justify-center space-x-6 md:space-x-12 text-sm">
+                    <button id="btn-sub-photos" onclick="scrollToSubSection('photos')" class="py-5 font-medium border-b-2 border-[#9C7F5B] text-[#9C7F5B] tracking-wide transition-all">实景拍摄案例</button>
+                    <button id="btn-sub-swatches" onclick="scrollToSubSection('swatches')" class="py-5 font-medium border-b-2 border-transparent text-neutral-400 tracking-wide transition-all hover:text-[#9C7F5B]">高级木材色卡</button>
+                </div>
+            </div>
+
+            <div id="sub-content-photos" class="max-w-7xl mx-auto px-4 md:px-8 py-12 md:py-16 space-y-12">
+                <div class="text-center md:text-left space-y-2">
+                    <h3 class="text-xl md:text-2xl font-bold tracking-wide">实景案例库 / REAL CASES</h3>
+                    <p class="text-xs text-neutral-400">拒绝效果图虚幻欺骗，100%纯实景单反镜头摄影</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+                    <div class="stagger-item group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300">
+                        <div class="overflow-hidden h-64 relative">
+                            <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="奢雅客厅">
+                            <span class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm text-[10px] font-bold px-3 py-1 rounded-full text-[#9C7F5B]">现代意式轻奢</span>
+                        </div>
+                        <div class="p-6 space-y-2">
+                            <h4 class="font-bold text-base text-[#2C2A29]">徐汇滨江 · 320㎡ 隐奢大宅</h4>
+                            <p class="text-xs text-neutral-400 flex justify-between"><span>定制空间：全屋木作中心</span><span>落地年份：2025年</span></p>
+                        </div>
+                    </div>
+                    <div class="stagger-item group bg White rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300">
+                        <div class="overflow-hidden h-64 relative">
+                            <img src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="奢雅厨房">
+                            <span class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm text-[10px] font-bold px-3 py-1 rounded-full text-[#9C7F5B]">德系现代极简</span>
+                        </div>
+                        <div class="p-6 space-y-2">
+                            <h4 class="font-bold text-base text-[#2C2A29]">前滩太古里 · 180㎡ 岛台集成厨房</h4>
+                            <p class="text-xs text-neutral-400 flex justify-between"><span>定制空间：餐厨一体化系统</span><span>落地年份：2025年</span></p>
+                        </div>
+                    </div>
+                    <div class="stagger-item group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300">
+                        <div class="overflow-hidden h-64 relative">
+                            <img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="奢雅卧室">
+                            <span class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm text-[10px] font-bold px-3 py-1 rounded-full text-[#9C7F5B]">Wabi-Sabi 东方寂风</span>
+                        </div>
+                        <div class="p-6 space-y-2">
+                            <h4 class="font-bold text-base text-[#2C2A29]">静安府 · 210㎡ 沉静睡眠舱</h4>
+                            <p class="text-xs text-neutral-400 flex justify-between"><span>定制空间：主卧套房衣帽间</span><span>落地年份：2026年</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="max-w-7xl mx-auto border-neutral-100">
+
+            <div id="sub-content-swatches" class="max-w-7xl mx-auto px-4 md:px-8 py-12 md:py-24 space-y-12">
+                <div class="text-center md:text-left space-y-2">
+                    <h3 class="text-xl md:text-2xl font-bold tracking-wide">高级木材色卡 / MATERIAL SWATCHES</h3>
+                    <p class="text-xs text-neutral-400">大自然历经百年的杰作，指尖能触摸到的高奢质感</p>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+                    <div class="stagger-item bg-white p-3 rounded-2xl border border-neutral-100 shadow-sm hover:shadow-md transition-all">
+                        <img src="https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=400&q=80" class="w-full h-36 md:h-48 object-cover rounded-xl mb-4" alt="黑胡桃木纹理">
+                        <div class="px-2 pb-2 space-y-1">
+                            <div class="flex items-center justify-between"><h5 class="font-bold text-sm">北美特级黑胡桃</h5><span class="text-[9px] bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded">F★★★★</span></div>
+                            <p class="text-xs text-neutral-400">色泽微玄、抛光如玉，适宜意式隐奢与复古高定。</p>
+                        </div>
+                    </div>
+                    <div class="stagger-item bg-white p-3 rounded-2xl border border-neutral-100 shadow-sm hover:shadow-md transition-all">
+                        <img src="https://images.unsplash.com/photo-1541123437800-1bb1317badc2?auto=format&fit=crop&w=400&q=80" class="w-full h-36 md:h-48 object-cover rounded-xl mb-4" alt="白橡木纹理">
+                        <div class="px-2 pb-2 space-y-1">
+                            <div class="flex items-center justify-between"><h5 class="font-bold text-sm">法国苏黎世白橡</h5><span class="text-[9px] bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded">ENF级</span></div>
+                            <p class="text-xs text-neutral-400">山形纹理优雅明快，质地坚硬，完美适配原木风与北欧风。</p>
+                        </div>
+                    </div>
+                    <div class="stagger-item bg-white p-3 rounded-2xl border border-neutral-100 shadow-sm hover:shadow-md transition-all">
+                        <img src="https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=400&q=80" class="w-full h-36 md:h-48 object-cover rounded-xl mb-4" alt="尤加利木纹理">
+                        <div class="px-2 pb-2 space-y-1">
+                            <div class="flex items-center justify-between"><h5 class="font-bold text-sm">奢选天然影木尤加利</h5><span class="text-[9px] bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded">高定专享</span></div>
+                            <p class="text-xs text-neutral-400">自带独特的流沙提琴影纹，光影折射下极具奢华律动感。</p>
+                        </div>
+                    </div>
+                    <div class="stagger-item bg-white p-3 rounded-2xl border border-neutral-100 shadow-sm hover:shadow-md transition-all">
+                        <img src="https://images.unsplash.com/photo-1615876234886-fd9a39faa97f?auto=format&fit=crop&w=400&q=80" class="w-full h-36 md:h-48 object-cover rounded-xl mb-4" alt="科技木皮纹理">
+                        <div class="px-2 pb-2 space-y-1">
+                            <div class="flex items-center justify-between"><h5 class="font-bold text-sm">云雾哑光烟熏橡木</h5><span class="text-[9px] bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded">抗指纹</span></div>
+                            <p class="text-xs text-neutral-400">深沉的暗灰色调，表面经过超哑纳米涂层处理，触感如丝绸。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <section id="page-contact" class="page-transition">
+            <div class="max-w-5xl mx-auto px-4 md:px-8 py-12 md:py-24">
+                
+                <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
+                    <span class="text-xs font-semibold tracking-widest text-[#9C7F5B] uppercase">Connect With Us</span>
+                    <h2 class="text-2xl md:text-4xl font-light tracking-wide text-[#2C2A29]">联系我们</h2>
+                    <p class="text-xs md:text-sm text-neutral-400 leading-relaxed">向往的居住美学，从一次真诚的沟通开始。欢迎随时通过以下预留路径致电木雅高定，或亲临我们的线下实体先锋美学馆。</p>
+                </div>
+
+                <div class="liquid-glass-panel p-8 md:p-16 rounded-[32px] shadow-xl grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16 items-center relative overflow-hidden">
+                    <div class="absolute -top-24 -right-24 w-64 h-64 bg-[#F3EFEA] rounded-full filter blur-3xl pointer-events-none opacity-60"></div>
+                    <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-amber-100/20 rounded-full filter blur-3xl pointer-events-none opacity-50"></div>
+
+                    <div class="md:col-span-7 space-y-8 relative z-10">
+                        <div class="stagger-item flex items-start gap-5">
+                            <div class="bg-[#2C2A29] text-[#C5A880] p-4 rounded-2xl shadow-lg shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                            </div>
+                            <div>
+                                <p class="text-xs text-neutral-400 font-medium uppercase tracking-widest">尊享服务热线 / PHONE</p>
+                                <a href="tel:400-820-XXXX" class="text-2xl md:text-3xl font-bold mt-1 text-[#2C2A29] tracking-wide block hover:text-[#9C7F5B] transition-colors">400-820-XXXX</a>
+                                <p class="text-xs text-neutral-400 mt-1.5">服务时间：周一至周日 09:00 - 21:00（全天候提供定制看样接待）</p>
+                            </div>
+                        </div>
+
+                        <hr class="border-neutral-200/60">
+
+                        <div class="stagger-item flex items-start gap-5">
+                            <div class="bg-[#2C2A29] text-[#C5A880] p-4 rounded-2xl shadow-lg shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            </div>
+                            <div>
+                                <p class="text-xs text-neutral-400 font-medium uppercase tracking-widest">全球旗舰体验中心 / ADDRESS</p>
+                                <p class="text-base md:text-lg font-semibold mt-1 text-[#2C2A29] leading-relaxed">上海市徐汇区滨江美学创意园A栋全球旗舰体验中心</p>
+                                <p class="text-xs text-neutral-400 mt-1.5">驾车贴士：园区内配有专属高定客户地下VIP车位，尊享免费停车服务。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5 stagger-item relative h-64 md:h-80 w-full bg-neutral-900 rounded-2xl overflow-hidden shadow-md border border-white/40 group">
+                        <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover opacity-20 grayscale transition-transform duration-700 group-hover:scale-105" alt="地图定位图">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center space-y-3">
+                            <div class="relative flex items-center justify-center">
+                                <div class="w-5 h-5 bg-[#C5A880] rounded-full animate-ping absolute"></div>
+                                <div class="w-3 h-3 bg-[#9C7F5B] rounded-full relative z-10 border border-white"></div>
+                            </div>
+                            <span class="text-[11px] tracking-widest text-neutral-200 bg-black/40 backdrop-blur-md px-4 py-2 rounded-full font-medium border border-white/10">木雅高定 · 空间坐标</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+
+    <script>
+        // 全局状态管理
+        let currentActivePageId = 'home';
+
+        /**
+         * 跨页跳转核心引擎 (包含微进度条与非线性缓动)
+         */
+        function switchPage(pageId, subTarget = null) {
+            if(currentActivePageId === pageId && !subTarget) return;
+
+            // 关闭移动端侧边栏 (防误触)
+            closeMobileDrawer();
+
+            const loader = document.getElementById('top-loader');
+            const currentPage = document.getElementById(`page-${currentActivePageId}`);
+            const targetPage = document.getElementById(`page-${pageId}`);
+
+            if (!targetPage) return;
+
+            // 1. 触发顶部奢华流光进度条
+            loader.style.width = '35%';
+            
+            // 2. 将旧页面执行淡出、略微缩小的离场动画
+            if (currentPage) {
+                currentPage.style.opacity = '0';
+                currentPage.style.transform = 'translateY(-12px) scale(0.99)';
+                setTimeout(() => {
+                    currentPage.classList.remove('page-active');
+                }, 200);
+            }
+
+            // 3. 进度条推进，并平滑拉入新页面
+            setTimeout(() => {
+                loader.style.width = '85%';
+                
+                targetPage.classList.add('page-active');
+                // 触发物理重绘，确保转场平滑
+                targetPage.offsetHeight; 
+
+                targetPage.style.opacity = '1';
+                targetPage.style.transform = 'translateY(0) scale(1)';
+                
+                currentActivePageId = pageId;
+
+                // 4. 执行新页面内部子组件的「分层序列登场」动画
+                triggerStaggerAnimation(targetPage);
+
+                // 5. 进度条圆满完成
+                setTimeout(() => {
+                    loader.style.width = '100%';
+                    setTimeout(() => { loader.style.width = '0'; }, 200);
+                }, 150);
+
+                // 6. 如果携带了二级菜单子板块目标，精准定位滚动
+                if(subTarget) {
+                    setTimeout(() => {
+                        scrollToSubSection(subTarget);
+                    }, 350);
+                } else {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+
+            }, 200);
+        }
+
+        /**
+         * 页面内元素错落有致序列登场动画
+         */
+        function triggerStaggerAnimation(parentContainer) {
+            const items = parentContainer.querySelectorAll('.stagger-item');
+            items.forEach(item => item.classList.remove('appear')); // 清空历史状态
+            
+            items.forEach((item, index) => {
+                setTimeout(() => {
+                    item.classList.add('appear');
+                }, index * 65); // 精细的 65ms 阶梯级延迟
+            });
+        }
+
+        /**
+         * 二级菜单无缝平滑滑动聚焦
+         */
+        function scrollToSubSection(subId) {
+            const element = document.getElementById(`sub-content-${subId}`);
+            const btnPhotos = document.getElementById('btn-sub-photos');
+            const btnSwatches = document.getElementById('btn-sub-swatches');
+
+            if (!element) return;
+
+            if(subId === 'photos' && btnPhotos && btnSwatches) {
+                btnPhotos.className = "py-5 font-medium border-b-2 border-[#9C7F5B] text-[#9C7F5B] tracking-wide transition-all";
+                btnSwatches.className = "py-5 font-medium border-b-2 border-transparent text-neutral-400 tracking-wide transition-all hover:text-[#9C7F5B]";
+            } else if (subId === 'swatches' && btnPhotos && btnSwatches) {
+                btnSwatches.className = "py-5 font-medium border-b-2 border-[#9C7F5B] text-[#9C7F5B] tracking-wide transition-all";
+                btnPhotos.className = "py-5 font-medium border-b-2 border-transparent text-neutral-400 tracking-wide transition-all hover:text-[#9C7F5B]";
+            }
+
+            const offset = 160; 
+            const bodyRect = document.body.getBoundingClientRect().top;
+            const elementRect = element.getBoundingClientRect().top;
+            const elementPosition = elementRect - bodyRect;
+            const offsetPosition = elementPosition - offset;
+
+            window.scrollTo({
+                top: offsetPosition,
+                behavior: 'smooth'
+            });
+        }
+
+        // ========================================= 
+        // 移动端专用抽屉菜单逻辑代码
+        // =========================================
+        const menuBtn = document.getElementById('menu-btn');
+        const mobileDrawer = document.getElementById('mobile-drawer');
+        const drawerContent = document.getElementById('drawer-content');
+        const menuIcon = document.getElementById('menu-icon');
+
+        if(menuBtn && mobileDrawer && drawerContent) {
+            menuBtn.addEventListener('click', () => {
+                const isOpen = mobileDrawer.classList.contains('opacity-100');
+                if (isOpen) {
+                    closeMobileDrawer();
+                } else {
+                    mobileDrawer.classList.remove('pointer-events-none', 'opacity-0');
+                    mobileDrawer.classList.add('opacity-100');
+                    drawerContent.classList.remove('translate-x-full');
+                    menuIcon.setAttribute('d', 'M6 18L18 6M6 6l12 12');
+                }
+            });
+
+            mobileDrawer.addEventListener('click', (e) => {
+                if(e.target === mobileDrawer) closeMobileDrawer();
+            });
+        }
+
+        function closeMobileDrawer() {
+            if(!mobileDrawer) return;
+            mobileDrawer.classList.remove('opacity-100');
+            mobileDrawer.classList.add('opacity-0', 'pointer-events-none');
+            drawerContent.classList.add('translate-x-full');
+            menuIcon.setAttribute('d', 'M4 6h16M4 12h16M4 18h16');
+        }
+
+        // 初始化首次载入动画
+        document.addEventListener('DOMContentLoaded', () => {
+            triggerStaggerAnimation(document.getElementById('page-home'));
+        });
+    </script>
+</body>
+</html>
